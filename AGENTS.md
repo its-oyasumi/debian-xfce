@@ -202,7 +202,7 @@ Development mode:
 `AUTO_CONFIRM=true`
 
 Unattended mode:
-- No interactive confirmation.
+- No interactive confirmation, except cleanup removal and UFW enable, which require explicit confirmation in both modes (D7, D9).
 - All safety and validation checks remain active.
 
 Changing this variable must not disable error handling or dependency checks.

@@ -4,15 +4,15 @@
 
 This document defines how the Debian XFCE setup project must be tested.
 
-The goal is to ensure that the installation is reliable, reproducible, and safe on a fresh Debian Stable installation.
+The goal is to ensure that the installation is reliable, reproducible, and safe on a fresh Debian 13 (`trixie`) installation.
 
 ## 2. Testing Environment
 
-Development and testing will take place inside a fresh Debian Stable environment.
+Testing happens on a fresh Debian 13 (`trixie`) install on real hardware, or is deferred until a test machine is available.
 
-The host machine currently runs Windows.
+Do not assume virtualization exists. Do not test on your main OS.
 
-Prefer a virtual machine with snapshots when virtualization is available.
+If available, use a disposable machine or a snapshotted/backup-capable environment. Otherwise, defer testing until one is available.
 
 The test environment must not depend on software or configurations from another Debian installation.
 
@@ -45,7 +45,7 @@ Do not mark a module complete until its tests pass.
 
 Perform the following procedure:
 
-1. Start from a fresh Debian Stable environment.
+1. Start from a fresh Debian 13 (`trixie`) environment.
 2. Install the required base desktop environment.
 3. Clone or download the repository.
 4. Run the installer.
@@ -97,7 +97,7 @@ Verify that:
 5. Subsequent modules do not execute.
 6. The error is not silently suppressed.
 
-Use a disposable testing environment for destructive tests.
+Use a disposable machine or a snapshotted/backup-capable environment for destructive tests. If none is available, defer destructive tests.
 
 ## 8. Confirmation Testing
 
@@ -107,17 +107,17 @@ Test both modes.
 
 `AUTO_CONFIRM=false`
 
-Verify that destructive operations request confirmation.
+Verify that destructive operations request confirmation, including cleanup removal and UFW enable.
 
 ### Unattended mode
 
 `AUTO_CONFIRM=true`
 
-Verify that installation proceeds without interactive confirmation while retaining validation and safety checks.
+Verify that installation proceeds without interactive confirmation except for cleanup removal and UFW enable, which require explicit confirmation in both modes, while retaining validation and safety checks.
 
 ## 9. Hardware-Aware Testing
 
-Some virtual machines may lack physical hardware.
+Some test machines may lack physical hardware.
 
 Use these statuses:
 
@@ -145,14 +145,26 @@ Check:
 - File permissions.
 - System services.
 - XFCE appearance.
-- Keyboard shortcuts.
+- Keyboard shortcuts, including the `Super`/`Super+Space` Rofi fallback and `Super+L` screen lock.
+- Screen locker (`i3lock-color`; `light-locker` disabled).
+- Screenshot utility (`xfce4-screenshooter` only).
+- Clipboard.
+- Notifications.
+- Power management.
 - Audio components.
 - NetworkManager.
 - Bluetooth software.
+- Monitor and touchpad behavior.
+- Fonts and Arabic rendering (`fc-match "Noto Sans Arabic"` returns the expected family).
+- Wallpaper remains untouched.
 - UFW.
-- Automatic security updates.
+- Automatic security updates (`unattended-upgrade --dry-run -v` shows only security origin).
+- GRUB.
+- Cleanup.
 - Flatpak and Flathub.
 - Development tools.
+- Discord.
+- Zed.
 
 Required failed checks must prevent successful completion.
 

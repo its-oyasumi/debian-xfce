@@ -1,48 +1,56 @@
 # Project Development Roadmap
 
+## Notes
+
+- No `install.sh`, module scripts, or dotfiles exist yet.
+- Empty directories on disk are not tracked by Git; `.gitkeep` placeholders make the intended structure visible in a fresh clone.
+- The pinned target is Debian 13 (`trixie`).
+
 ## Current Status
 
 - **Project:** Debian Stable + XFCE Setup
-- **Current phase:** Phase 1 — Project Foundation
-- **Current task:** Create GitHub repository
-- **Status:** Not started
+- **Current phase:** Phase 1 — Documentation reconciliation
+- **Current task:** Review documentation for consistency
+- **Status:** In progress
 - **Blockers:** None
 
 ---
 
-# Phase 1 — Project Foundation
+# Phase 1 — Documentation reconciliation
 
-- [ ] Create public GitHub repository.
-- [ ] Select MIT License.
+- [x] Create public GitHub repository. (verified via git remote)
+- [x] Select MIT License.
 - [ ] Create initial repository structure.
 - [ ] Add `.gitignore`.
-- [ ] Add `AGENTS.md`.
-- [ ] Add `TASKS.md`.
-- [ ] Add `README.md`.
-- [ ] Add `docs/DECISIONS.md`.
-- [ ] Add `docs/ARCHITECTURE.md`.
-- [ ] Add `docs/TESTING.md`.
+- [x] Add `AGENTS.md`.
+- [x] Add `TASKS.md`.
+- [x] Add `README.md`.
+- [x] Add `docs/DECISIONS.md`.
+- [x] Add `docs/ARCHITECTURE.md`.
+- [x] Add `docs/TESTING.md`.
 - [ ] Review documentation for consistency.
 
 **Completion criteria:** Repository exists, documentation is committed, and project requirements are clearly established.
 
-# Phase 2 — Development Environment
+# Phase 2 — Test environment
 
-- [ ] Establish a fresh Debian Stable testing environment.
-- [ ] Install XFCE.
+- [ ] Install ShellCheck.
 - [ ] Install Git.
 - [ ] Install Bash development tools.
-- [ ] Install ShellCheck.
+- [ ] Verify package availability against Trixie, including the Trixie-vs-external source table (use `apt-cache policy <pkg>` on any Trixie system; no VM required).
 - [ ] Establish Bash coding conventions.
 - [ ] Establish testing workflow.
-- [ ] Verify the clean testing environment.
+- [ ] Establish a fresh Debian 13 (`trixie`) testing environment. *(Deferred; status: Blocked — awaiting test hardware.)*
+- [ ] Verify the clean testing environment. *(Deferred; status: Blocked — awaiting test hardware.)*
+- [ ] Test single-key `Super` for Rofi; fallback is `Super+Space`. *(Deferred; status: Blocked — awaiting test hardware.)*
 
-**Completion criteria:** A clean Debian environment is ready for development and testing.
+**Completion criteria:** Development tools are installed, Bash coding conventions and testing workflow are established, and package availability is verified. Establishing a fresh Debian 13 (`trixie`) testing environment remains deferred and blocked awaiting test hardware.
 
-# Phase 3 — Core Installation Framework
+# Phase 3 — Core framework
 
 - [ ] Design installation architecture.
 - [ ] Implement main installer.
+- [ ] Implement `bootstrap.sh` (one-line installer entry point).
 - [ ] Implement environment detection.
 - [ ] Implement Debian version detection.
 - [ ] Implement user detection.
@@ -53,16 +61,18 @@
 - [ ] Implement minimal logging.
 - [ ] Implement strict failure handling.
 - [ ] Implement local configuration backups.
+- [ ] Implement dotfiles deployment helper.
 - [ ] Test repeated execution.
 
-**Completion criteria:** The main installer can safely coordinate independent modules.
+**Completion criteria:** The main installer and bootstrap can safely coordinate independent modules; the one-line installer is defined here.
 
-# Phase 4 — Package Management
+# Phase 4 — Package management primitives
 
 - [ ] Implement APT update handling.
 - [ ] Implement package installation functions.
 - [ ] Implement package availability checks.
 - [ ] Implement official repository management.
+- [ ] Implement `sources.sh` for approved external sources and signing keys.
 - [ ] Implement official `.deb` installation support.
 - [ ] Implement Flatpak installation.
 - [ ] Configure Flathub.
@@ -70,75 +80,9 @@
 
 **Completion criteria:** Package management is reliable and reproducible.
 
-# Phase 5 — System Configuration
+# Phase 5 — Services
 
-- [ ] Implement controlled system cleanup.
-- [ ] Configure power management.
-- [ ] Configure GRUB.
-- [ ] Configure UFW.
-- [ ] Configure automatic security updates.
-- [ ] Configure system-level fonts and themes where necessary.
-- [ ] Verify system-level changes.
-
-**Completion criteria:** Essential system configuration is complete without breaking Debian.
-
-# Phase 6 — XFCE Configuration
-
-- [ ] Configure desktop appearance.
-- [ ] Remove desktop icons.
-- [ ] Configure manually selected wallpaper support.
-- [ ] Configure one bottom panel.
-- [ ] Configure one workspace.
-- [ ] Configure window decorations.
-- [ ] Configure keyboard shortcuts.
-- [ ] Configure window management.
-- [ ] Configure monitor handling.
-- [ ] Configure mouse and touchpad.
-- [ ] Configure XFCE power management.
-- [ ] Configure notifications.
-- [ ] Configure clipboard manager.
-
-**Completion criteria:** XFCE matches the selected desktop layout and behavior.
-
-# Phase 7 — Appearance and Dotfiles
-
-- [ ] Install Adwaita Dark.
-- [ ] Install Papirus Dark.
-- [ ] Install selected fonts.
-- [ ] Verify Arabic font rendering.
-- [ ] Configure Alacritty.
-- [ ] Configure Fish.
-- [ ] Configure Starship.
-- [ ] Configure Rofi.
-- [ ] Configure btop.
-- [ ] Configure Fastfetch.
-- [ ] Configure Zed appearance.
-- [ ] Verify consistent dark appearance.
-
-**Completion criteria:** All managed appearance settings are applied consistently.
-
-# Phase 8 — Applications
-
-- [ ] Install and configure Firefox.
-- [ ] Install and configure Thunar.
-- [ ] Install and configure Rofi.
-- [ ] Install and configure Zed.
-- [ ] Install and configure mpv.
-- [ ] Install and configure Celluloid.
-- [ ] Install and configure Xarchiver.
-- [ ] Install and configure Atril.
-- [ ] Install LibreOffice Writer.
-- [ ] Install LibreOffice Calc.
-- [ ] Install official Discord.
-- [ ] Configure screenshot utility.
-- [ ] Configure i3lock-color.
-- [ ] Verify application launch and functionality.
-
-**Completion criteria:** All selected applications are installed and usable.
-
-# Phase 9 — Hardware and Desktop Services
-
-- [ ] Install PipeWire.
+- [ ] Perform PipeWire swap: remove `pulseaudio` and `pulseaudio-module-bluetooth`, install `pipewire-audio`, enable user-session units as the user.
 - [ ] Configure WirePlumber.
 - [ ] Configure pipewire-pulse.
 - [ ] Configure XFCE volume control.
@@ -152,22 +96,96 @@
 
 **Completion criteria:** Required services are configured and hardware-dependent checks work correctly.
 
-# Phase 10 — Development Environment
+# Phase 6 — Base applications installation
+
+- [ ] Install and configure Firefox.
+- [ ] Install and configure Thunar.
+- [ ] Install Rofi.
+- [ ] Install Zed editor.
+- [ ] Install and configure mpv.
+- [ ] Install and configure Celluloid.
+- [ ] Install and configure Xarchiver.
+- [ ] Install and configure Atril.
+- [ ] Install LibreOffice Writer.
+- [ ] Install LibreOffice Calc.
+- [ ] Install official Discord.
+- [ ] Install `xfce4-screenshooter` (sole screenshot tool).
+- [ ] Install/build `i3lock-color` from source; disable `light-locker`.
+- [ ] Install Alacritty.
+- [ ] Install Fish.
+- [ ] Install btop.
+- [ ] Install Fastfetch.
+- [ ] Install Starship.
+- [ ] Verify application launch and functionality.
+
+**Completion criteria:** All selected applications are installed and usable.
+
+# Phase 7 — Appearance assets
+
+- [ ] Install Adwaita Dark.
+- [ ] Install Papirus Dark.
+- [ ] Install selected fonts.
+- [ ] Verify Arabic font rendering.
+
+**Completion criteria:** Appearance assets are installed and verified before XFCE configuration.
+
+# Phase 8 — XFCE configuration
+
+- [ ] Configure desktop appearance.
+- [ ] Remove desktop icons.
+- [ ] Verify XFCE native wallpaper picker remains user-controlled; do not write wallpaper keys.
+- [ ] Configure one bottom panel.
+- [ ] Configure one workspace.
+- [ ] Configure window decorations.
+- [ ] Configure keyboard shortcuts.
+- [ ] Configure window management.
+- [ ] Configure monitor handling.
+- [ ] Configure mouse and touchpad.
+- [ ] Configure XFCE power management.
+- [ ] Configure notifications.
+- [ ] Configure clipboard manager.
+- [ ] Verify XFCE default screenshot shortcuts for `xfce4-screenshooter`.
+- [ ] Configure `Super+L` to trigger `i3lock-color`.
+
+**Completion criteria:** XFCE matches the selected desktop layout and behavior; wallpaper remains untouched; settings are applied via `xfconf-query`.
+
+# Phase 9 — Application dotfiles deployment
+
+- [ ] Configure Alacritty.
+- [ ] Configure Fish.
+- [ ] Configure Starship.
+- [ ] Configure Rofi.
+- [ ] Configure btop.
+- [ ] Configure Fastfetch.
+- [ ] Configure Zed appearance.
+- [ ] Verify consistent dark appearance.
+
+**Completion criteria:** All managed application dotfiles are deployed via file copying and verified.
+
+# Phase 10 — Development tools
 
 - [ ] Install Git.
-- [ ] Install Node.js and npm.
-- [ ] Install pnpm.
-- [ ] Install Python 3.
-- [ ] Install pip.
-- [ ] Install Python virtual environment support.
+- [ ] Install Node.js and npm from Debian Trixie.
+- [ ] Install pnpm via corepack (`node-corepack`), not `npm install -g pnpm`.
+- [ ] Install Python 3, `python3-pip`, and `python3-venv` from Debian; do not bypass PEP 668.
 - [ ] Install build-essential.
 - [ ] Install curl and wget.
 - [ ] Install OpenSSH client.
 - [ ] Verify development tools.
 
-**Completion criteria:** The selected development environment is ready.
+**Completion criteria:** The selected development environment is ready and respects Debian's PEP 668 Python packaging rules.
 
-# Phase 11 — Testing and Reliability
+# Phase 11 — System configuration
+
+- [ ] Implement controlled system cleanup with explicit `REMOVE_PACKAGES` and `PROTECTED_PACKAGES`; run `apt-get remove --simulate` preflight; require interactive confirmation in both modes; abort on any protected package.
+- [ ] Configure GRUB: `GRUB_TIMEOUT=3`, `GRUB_TIMEOUT_STYLE=menu`; no Plymouth; do not add `quiet` or `splash` if Debian default omitted them; back up `/etc/default/grub`; run `update-grub`; verify `/boot/grub/grub.cfg` is non-empty and mentions Debian.
+- [ ] Configure UFW: default deny incoming / allow outgoing; no SSH rule; confirm before `ufw enable` in both modes; detect listening services via `ss -tln` and refuse to enable if any would be blocked without a rule.
+- [ ] Configure automatic security updates: security origin only; `Unattended-Upgrade::Automatic-Reboot "false"`; no regular upgrades; verify via `unattended-upgrade --dry-run -v`.
+- [ ] Verify system-level changes.
+
+**Completion criteria:** Essential system configuration is complete without breaking Debian; cleanup happens after installation.
+
+# Phase 12 — Full installation testing, failure injection, rerun
 
 - [ ] Test each module independently.
 - [ ] Test installation from a fresh Debian environment.
@@ -186,7 +204,7 @@
 
 **Completion criteria:** The complete setup works on a clean Debian installation and is safe to rerun.
 
-# Phase 12 — Finalization
+# Phase 13 — Finalization
 
 - [ ] Review all scripts.
 - [ ] Run ShellCheck.
@@ -194,7 +212,7 @@
 - [ ] Check repository for secrets.
 - [ ] Verify MIT License.
 - [ ] Finalize README.
-- [ ] Test one-line installer.
+- [ ] Test one-line installer end-to-end.
 - [ ] Test final verification report.
 - [ ] Perform final clean installation.
 - [ ] Create initial stable release.

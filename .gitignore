@@ -1,0 +1,12 @@
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
+**/logs/
+**/backups/
+.local-state/
+*.qcow2
+*.vdi
+*.iso
+*.log

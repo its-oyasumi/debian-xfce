@@ -1,6 +1,10 @@
 # Debian XFCE Setup
 
-A modular Bash-based automation project for configuring a fresh Debian Stable installation with a customized, lightweight XFCE desktop environment.
+A modular Bash-based automation project for configuring a fresh Debian 13 (`trixie`) installation with a customized, lightweight XFCE desktop environment.
+
+## Supported Debian release
+
+This project targets Debian 13 (`trixie`). The installer will refuse to run on other releases.
 
 ## Features
 
@@ -18,17 +22,31 @@ A modular Bash-based automation project for configuring a fresh Debian Stable in
 
 ## Requirements
 
-- Fresh Debian Stable installation.
+- Fresh Debian 13 (`trixie`) installation.
 - XFCE desktop environment.
 - Internet connection.
-- Git or curl.
+- Git (required for the planned bootstrap).
+- curl (for the planned one-line bootstrap).
 - Sudo privileges when required.
 
 ## Installation
 
 The installation command will be published after the repository is ready.
 
+`bootstrap.sh` will be the entry point (coming in Phase 3). It will clone the repository, change into it, and run `install.sh`; `install.sh` itself will not be piped.
+
 The installer will configure system-wide components and the current user's desktop environment.
+
+## Development tools
+
+The planned development setup uses Debian's Node.js and npm and enables pnpm through corepack:
+
+```bash
+corepack enable
+corepack prepare pnpm@latest --activate
+```
+
+Python packages must be installed in virtual environments; Debian Trixie enforces PEP 668.
 
 ## Configuration
 

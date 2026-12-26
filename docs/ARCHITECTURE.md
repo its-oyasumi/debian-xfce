@@ -1,6 +1,6 @@
 ## 1. Overview
 
-The project uses modular Bash scripts to configure a fresh Debian Stable installation with XFCE.
+The project uses modular Bash scripts to configure a fresh Debian 13 (`trixie`) installation with XFCE.
 
 The architecture separates:
 
@@ -23,6 +23,7 @@ Modules should have clear responsibilities and should not duplicate functionalit
 debian-xfce/
 │
 ├── install.sh
+├── bootstrap.sh
 ├── README.md
 ├── AGENTS.md
 ├── TASKS.md
@@ -39,12 +40,15 @@ debian-xfce/
 │   │   ├── logging.sh
 │   │   ├── errors.sh
 │   │   ├── privileges.sh
-│   │   └── backup.sh
+│   │   ├── backup.sh
+│   │   ├── confirm.sh
+│   │   └── dotfiles.sh
 │   │
 │   ├── system/
 │   │   ├── apt.sh
+│   │   ├── sources.sh
+│   │   ├── flatpak.sh
 │   │   ├── cleanup.sh
-│   │   ├── power.sh
 │   │   ├── boot.sh
 │   │   ├── security.sh
 │   │   └── updates.sh
@@ -55,7 +59,10 @@ debian-xfce/
 │   │   ├── windows.sh
 │   │   ├── shortcuts.sh
 │   │   ├── display.sh
-│   │   └── input.sh
+│   │   ├── input.sh
+│   │   ├── notifications.sh
+│   │   ├── clipboard.sh
+│   │   └── power.sh
 │   │
 │   ├── applications/
 │   │   ├── terminal.sh
@@ -66,13 +73,13 @@ debian-xfce/
 │   │   ├── editor.sh
 │   │   ├── media.sh
 │   │   ├── office.sh
+│   │   ├── communication.sh
 │   │   └── utilities.sh
 │   │
 │   ├── appearance/
 │   │   ├── themes.sh
 │   │   ├── icons.sh
-│   │   ├── fonts.sh
-│   │   └── wallpaper.sh
+│   │   └── fonts.sh
 │   │
 │   ├── services/
 │   │   ├── audio.sh
@@ -86,6 +93,7 @@ debian-xfce/
 │       ├── packages.sh
 │       ├── services.sh
 │       ├── configurations.sh
+│       ├── security.sh
 │       └── hardware.sh
 │
 ├── dotfiles/
@@ -96,6 +104,8 @@ debian-xfce/
 │   ├── btop/
 │   └── fastfetch/
 │
+├── tests/
+│
 └── docs/
     ├── ARCHITECTURE.md
     ├── DECISIONS.md
@@ -104,6 +114,12 @@ debian-xfce/
 
 This is a proposed structure. Refine it during implementation if there is a clear technical reason, but obtain approval before major architectural changes.
 
+`tests/` contains test harnesses, fixtures, failure-injection scripts, and module test runners. It does not contain production installation code.
+
+`dotfiles/zed/` is added when Phase 9 starts. XFCE and Firefox are not dotfile-deployed: XFCE settings are applied with `xfconf-query`, and Firefox policies are deployed to `/etc/firefox/policies/policies.json`. Do not add `dotfiles/xfce/` or `dotfiles/firefox/`.
+
+Wallpaper is intentionally not managed by the installer. No module writes XFCE wallpaper keys; the XFCE native picker remains user-controlled.
+
 ## 3. Main Installer
 
 `install.sh` is the entry point.
@@ -111,7 +127,7 @@ This is a proposed structure. Refine it during implementation if there is a clea
 Its responsibilities:
 
 1. Initialize the environment.
-2. Validate Debian compatibility.
+2. Validate Debian compatibility (`VERSION_CODENAME=trixie`) before any package operation.
 3. Load configuration.
 4. Initialize logging and error handling.
 5. Check dependencies.
@@ -121,6 +137,8 @@ Its responsibilities:
 9. Display the completion message.
 
 The main installer must not contain all application-specific configuration logic.
+
+`bootstrap.sh` is the one-line entry point. It verifies that the host is Debian 13 (`trixie`) before cloning, clones the repository into a working directory, changes into it, and executes `install.sh`. `install.sh` itself is never piped directly. `git` is a documented prerequisite.
 
 ## 4. Core Module
 
@@ -135,7 +153,12 @@ Responsibilities:
 - Privilege management.
 - Local configuration backups.
 - Confirmation handling.
+- Dotfile deployment helpers.
 - Shared installation helpers.
+
+`confirm.sh` owns confirmation behavior, including the mandatory confirmations for cleanup removal and UFW enable in both modes.
+
+`dotfiles.sh` owns file-copy deployment, backup-before-overwrite, permission handling, and post-copy verification.
 
 Avoid duplicating these functions throughout the project.
 
@@ -146,14 +169,25 @@ System modules perform operations requiring elevated privileges.
 Examples:
 
 - APT configuration.
-- Package installation.
+- Package installation and removal.
+- Repository and signing-key management.
+- Flatpak and Flathub configuration.
 - System cleanup.
 - Firewall configuration.
 - Boot configuration.
 - Automatic security updates.
-- Power management.
 
 Use sudo only for operations that require it.
+
+Module responsibilities:
+
+- `apt.sh`: APT update handling, package installation/removal primitives, and package availability checks.
+- `sources.sh`: approved APT repositories, signing keys, source files, and pins.
+- `flatpak.sh`: Flatpak installation and Flathub remote configuration; no application installations.
+- `cleanup.sh`: explicit removal lists, simulation preflight, and confirmation.
+- `boot.sh`: GRUB configuration.
+- `security.sh`: UFW configuration.
+- `updates.sh`: `unattended-upgrades` configuration only; it does not perform package installation or regular upgrades.
 
 ## 6. User Modules
 
@@ -164,12 +198,13 @@ Examples:
 - XFCE settings.
 - Keyboard shortcuts.
 - Application preferences.
-- Wallpapers.
 - Shell configuration.
 - Terminal configuration.
 - User dotfiles.
 
 Do not run ordinary user configuration commands as root.
+
+XFCE settings are applied with `xfconf-query`, not by copying XML configuration files. Copying XML races with the live XFCE session; `xfconf-query` is the authoritative interface.
 
 ## 7. Dotfiles
 
@@ -185,6 +220,8 @@ Each application module should:
 4. Set appropriate permissions.
 5. Verify the deployed configuration.
 
+`dotfiles/zed/` is added when Phase 9 starts. XFCE and Firefox are not dotfile-deployed.
+
 ## 8. Configuration
 
 `config/settings.sh` contains project-level settings, such as:
@@ -194,27 +231,32 @@ Each application module should:
 - Installation options.
 - Application selections.
 - Other configurable behavior.
+- `DEBIAN_CODENAME="trixie"`.
 
-`config/packages.sh` contains explicit package selections and related package configuration.
+`config/packages.sh` contains explicit package selections and related package configuration, including `REMOVE_PACKAGES` and `PROTECTED_PACKAGES`.
 
 Do not mix secrets into configuration files.
 
 ## 9. Module Execution
 
-Modules should be executed in dependency order.
+Modules are standalone subprocess scripts. Each `scripts/.../foo.sh` is a `#!/usr/bin/env bash` script that sources `scripts/core/*.sh` via `$REPO_ROOT`, performs one task, and exits 0 or non-zero.
 
-For example:
+`install.sh` invokes each module with `bash "$module"`, aborts on a non-zero exit, and records the module name and command in the failure report. Modules must also be runnable standalone, for example `bash scripts/system/apt.sh` in a test shell.
+
+Modules are executed in dependency order:
 
 1. Core initialization.
-2. System package management.
-3. System services.
-4. Desktop environment.
-5. Applications.
-6. Appearance.
-7. Development tools.
-8. Verification.
+2. Package management.
+3. Services.
+4. Base applications.
+5. Appearance assets.
+6. XFCE configuration.
+7. Application dotfiles.
+8. Development tools.
+9. System configuration.
+10. Verification.
 
-Avoid circular dependencies between modules.
+This order matches the phase order in `TASKS.md`. Avoid circular dependencies between modules.
 
 ## 10. Verification
 
@@ -234,7 +276,25 @@ A skipped hardware check must not be treated as a successful hardware detection.
 
 Required failed checks must prevent the installer from reporting overall success.
 
-## 11. Design Principles
+`scripts/verification/security.sh` verifies security-related configuration, including UFW and `unattended-upgrades`.
+
+## 11. Module Ownership
+
+Previously unassigned items are owned as follows:
+
+| Item | Owning module(s) |
+|---|---|
+| Discord | `scripts/applications/communication.sh` |
+| Screenshot (`xfce4-screenshooter`) | `scripts/xfce/desktop.sh` (install), `scripts/xfce/shortcuts.sh` (binding) |
+| Screen locker (`i3lock-color`) | `scripts/applications/utilities.sh` (install/build), `scripts/xfce/shortcuts.sh` (`Super+L`) |
+| Notifications | `scripts/xfce/notifications.sh` |
+| Clipboard | `scripts/xfce/clipboard.sh` |
+| XFCE power management | `scripts/xfce/power.sh` |
+| Monitor handling | `scripts/xfce/display.sh` |
+| Firefox policies | `scripts/applications/browser.sh` (not dotfile-deployed) |
+| Zed dotfiles | `dotfiles/zed/` added in Phase 9 |
+
+## 12. Design Principles
 
 - One module, one primary responsibility.
 - Reusable shared functions.
