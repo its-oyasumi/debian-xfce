@@ -9,9 +9,9 @@
 ## Current Status
 
 - **Project:** Debian Stable + XFCE Setup
-- **Current phase:** Phase 3 — Core framework
-- **Current task:** Bash coding conventions
-- **Status:** In progress
+- **Current phase:** Phase 4 — Package management primitives
+- **Current task:** Implement APT update handling
+- **Status:** Not started
 - **Blockers:** None
 
 ---
@@ -48,22 +48,22 @@
 # Phase 3 — Core framework
 
 - [x] Bash coding conventions
-- [ ] Implement `logging.sh`
-- [ ] Implement `errors.sh`
-- [ ] Implement `environment.sh`
-- [ ] Implement `privileges.sh`
-- [ ] Implement `backup.sh`
+- [x] Implement `logging.sh`
+- [x] Implement `errors.sh`
+- [x] Implement `environment.sh`
+- [x] Implement `privileges.sh`
+- [x] Implement `backup.sh`
 - [x] Implement `confirm.sh`
 - [x] Implement `dotfiles.sh`
-- [ ] Implement `install.sh`
-- [ ] Implement `bootstrap.sh`
-- [ ] ShellCheck per module
-- [ ] Design installation architecture.
-- [ ] Implement Debian version detection.
-- [ ] Implement user detection.
+- [x] Implement `install.sh`
+- [x] Implement `bootstrap.sh`
+- [x] ShellCheck per module (all Phase 3 scripts pass; re-run in Phase 13)
+- [x] Design installation architecture.
+- [x] Implement Debian version detection.
+- [x] Implement user detection.
 - [x] Implement configuration loading.
 - [x] Implement module execution.
-- [ ] Test repeated execution.
+- [x] Test repeated execution. (idempotency smoke tests on core libs passed in Task 3.3; full end-to-end repeated-execution testing deferred to Phase 12)
 
 **Completion criteria:** The main installer and bootstrap can safely coordinate independent modules; the one-line installer is defined here.
 
