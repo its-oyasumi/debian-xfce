@@ -84,6 +84,8 @@ Load only the core helpers the script needs. A module must not depend on the cal
 - Never use `2>/dev/null` to hide a failure.
 - Do not silently skip failed installation operations. If an operation is genuinely optional, make it explicitly configurable instead of suppressing its failure.
 
+`scripts/core/errors.sh` provides `die`, `run`, `require_command`, `require_file`, and `require_dir`. To capture a failing command under `set -e`, use `run` or the `local rc=0; "$@" || rc=$?` pattern; do not replace it with `|| true`.
+
 ## 7. Logging
 
 - Use `log_info`, `log_warn`, and `log_error` from `scripts/core/logging.sh`.
@@ -124,6 +126,8 @@ Use a check-before-change pattern:
 Do not add file-wide or unexplained ShellCheck disables.
 
 ## 11. File Layout and State
+
+Files in `scripts/core/` are sourced libraries. They must NOT contain `set -euo pipefail` — strict mode is set by the calling module. They must be side-effect-free at source time.
 
 - Give each script one primary responsibility.
 - Keep shared helpers in `scripts/core/*.sh` and avoid duplicating them across modules.
