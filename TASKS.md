@@ -2,15 +2,15 @@
 
 ## Notes
 
-- No `install.sh`, module scripts, or dotfiles exist yet.
+- No installer code or dotfiles exist yet.
 - Empty directories on disk are not tracked by Git; `.gitkeep` placeholders make the intended structure visible in a fresh clone.
 - The pinned target is Debian 13 (`trixie`).
 
 ## Current Status
 
 - **Project:** Debian Stable + XFCE Setup
-- **Current phase:** Phase 1 — Documentation reconciliation
-- **Current task:** Review documentation for consistency
+- **Current phase:** Phase 2 — Test environment
+- **Current task:** Install ShellCheck
 - **Status:** In progress
 - **Blockers:** None
 
@@ -20,15 +20,15 @@
 
 - [x] Create public GitHub repository. (verified via git remote)
 - [x] Select MIT License.
-- [ ] Create initial repository structure.
-- [ ] Add `.gitignore`.
+- [x] Create initial repository structure.
+- [x] Add `.gitignore`.
 - [x] Add `AGENTS.md`.
 - [x] Add `TASKS.md`.
 - [x] Add `README.md`.
 - [x] Add `docs/DECISIONS.md`.
 - [x] Add `docs/ARCHITECTURE.md`.
 - [x] Add `docs/TESTING.md`.
-- [ ] Review documentation for consistency.
+- [x] Review documentation for consistency.
 
 **Completion criteria:** Repository exists, documentation is committed, and project requirements are clearly established.
 
