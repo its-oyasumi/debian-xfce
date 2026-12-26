@@ -254,6 +254,8 @@ Do not duplicate the same information across multiple files.
 
 `TESTING.md` describes verification procedures.
 
+`docs/CONVENTIONS.md` defines Bash coding standards for all scripts.
+
 `TASKS.md` tracks progress.
 
 `README.md` is intended for repository visitors.

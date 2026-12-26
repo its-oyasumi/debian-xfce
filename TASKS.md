@@ -9,8 +9,8 @@
 ## Current Status
 
 - **Project:** Debian Stable + XFCE Setup
-- **Current phase:** Phase 2 — Test environment
-- **Current task:** Install ShellCheck
+- **Current phase:** Phase 3 — Core framework
+- **Current task:** Bash coding conventions
 - **Status:** In progress
 - **Blockers:** None
 
@@ -34,34 +34,35 @@
 
 # Phase 2 — Test environment
 
-- [ ] Install ShellCheck.
-- [ ] Install Git.
-- [ ] Install Bash development tools.
-- [ ] Verify package availability against Trixie, including the Trixie-vs-external source table (use `apt-cache policy <pkg>` on any Trixie system; no VM required).
-- [ ] Establish Bash coding conventions.
-- [ ] Establish testing workflow.
+- [ ] Install ShellCheck. *(Pending.)*
+- [ ] Install Git. *(Pending.)*
+- [ ] Install Bash development tools. *(Pending.)*
+- [ ] Verify package availability against Trixie, including the Trixie-vs-external source table (use `apt-cache policy <pkg>` on any Trixie system; no VM required). *(Pending; deferred until Trixie hardware is available.)*
+- [ ] Establish testing workflow. *(Pending.)*
 - [ ] Establish a fresh Debian 13 (`trixie`) testing environment. *(Deferred; status: Blocked — awaiting test hardware.)*
 - [ ] Verify the clean testing environment. *(Deferred; status: Blocked — awaiting test hardware.)*
 - [ ] Test single-key `Super` for Rofi; fallback is `Super+Space`. *(Deferred; status: Blocked — awaiting test hardware.)*
 
-**Completion criteria:** Development tools are installed, Bash coding conventions and testing workflow are established, and package availability is verified. Establishing a fresh Debian 13 (`trixie`) testing environment remains deferred and blocked awaiting test hardware.
+**Completion criteria:** Development tools are installed, testing workflow is established, and package availability is verified. Establishing a fresh Debian 13 (`trixie`) testing environment remains deferred and blocked awaiting test hardware.
 
 # Phase 3 — Core framework
 
+- [x] Bash coding conventions
+- [ ] Implement `logging.sh`
+- [ ] Implement `errors.sh`
+- [ ] Implement `environment.sh`
+- [ ] Implement `privileges.sh`
+- [ ] Implement `backup.sh`
+- [ ] Implement `confirm.sh`
+- [ ] Implement `dotfiles.sh`
+- [ ] Implement `install.sh`
+- [ ] Implement `bootstrap.sh`
+- [ ] ShellCheck per module
 - [ ] Design installation architecture.
-- [ ] Implement main installer.
-- [ ] Implement `bootstrap.sh` (one-line installer entry point).
-- [ ] Implement environment detection.
 - [ ] Implement Debian version detection.
 - [ ] Implement user detection.
-- [ ] Implement privilege management.
 - [ ] Implement configuration loading.
 - [ ] Implement module execution.
-- [ ] Implement confirmation system.
-- [ ] Implement minimal logging.
-- [ ] Implement strict failure handling.
-- [ ] Implement local configuration backups.
-- [ ] Implement dotfiles deployment helper.
 - [ ] Test repeated execution.
 
 **Completion criteria:** The main installer and bootstrap can safely coordinate independent modules; the one-line installer is defined here.

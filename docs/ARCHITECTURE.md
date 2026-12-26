@@ -17,6 +17,8 @@ The main installer coordinates all modules.
 
 Modules should have clear responsibilities and should not duplicate functionality.
 
+Coding standards for all scripts are defined in `docs/CONVENTIONS.md`.
+
 ## 2. Proposed Repository Structure
 
 ```text
@@ -108,6 +110,7 @@ debian-xfce/
 │
 └── docs/
     ├── ARCHITECTURE.md
+    ├── CONVENTIONS.md
     ├── DECISIONS.md
     └── TESTING.md
 ```
