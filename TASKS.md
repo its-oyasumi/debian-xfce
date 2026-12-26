@@ -2,7 +2,7 @@
 
 ## Notes
 
-- No installer code or dotfiles exist yet.
+- Phase 3 core framework complete: install.sh, bootstrap.sh, config/settings.sh, scripts/core/*.sh. No module scripts (scripts/system/*, scripts/xfce/*, etc.) yet. No dotfiles content yet.
 - Empty directories on disk are not tracked by Git; `.gitkeep` placeholders make the intended structure visible in a fresh clone.
 - The pinned target is Debian 13 (`trixie`).
 
