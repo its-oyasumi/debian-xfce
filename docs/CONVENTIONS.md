@@ -75,6 +75,8 @@ source "$REPO_ROOT/scripts/core/logging.sh"
 
 Load only the core helpers the script needs. A module must not depend on the caller's working directory or on state from a previous module.
 
+Modules should compute their own repo root from `$0` before sourcing anything, and source core libs via absolute paths (`$_REPO_ROOT/scripts/core/*.sh`). `resolve_repo_root` works when sourced via absolute path or when cwd is the repo root; it is a fallback, not a general-purpose resolver.
+
 ## 6. Error Handling
 
 - Use `die` for fatal errors. `die` logs through `log_error` and exits non-zero.

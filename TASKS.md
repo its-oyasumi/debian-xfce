@@ -53,16 +53,16 @@
 - [ ] Implement `environment.sh`
 - [ ] Implement `privileges.sh`
 - [ ] Implement `backup.sh`
-- [ ] Implement `confirm.sh`
-- [ ] Implement `dotfiles.sh`
+- [x] Implement `confirm.sh`
+- [x] Implement `dotfiles.sh`
 - [ ] Implement `install.sh`
 - [ ] Implement `bootstrap.sh`
 - [ ] ShellCheck per module
 - [ ] Design installation architecture.
 - [ ] Implement Debian version detection.
 - [ ] Implement user detection.
-- [ ] Implement configuration loading.
-- [ ] Implement module execution.
+- [x] Implement configuration loading.
+- [x] Implement module execution.
 - [ ] Test repeated execution.
 
 **Completion criteria:** The main installer and bootstrap can safely coordinate independent modules; the one-line installer is defined here.
