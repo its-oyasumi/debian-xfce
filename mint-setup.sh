@@ -120,7 +120,64 @@ update_and_install_core() {
 }
 
 # ============================================================
-# 3. AUDIO / BLUETOOTH
+# 3. FONTS
+# ============================================================
+install_fonts() {
+    local fonts_dir="$HOME/.local/share/fonts"
+    local jetbrains_dir="$fonts_dir/JetBrainsMono"
+    local nerd_dir="$fonts_dir/JetBrainsMonoNF"
+    local tmpdir jetbrains_url
+
+    mkdir -p "$jetbrains_dir" "$nerd_dir"
+    tmpdir=$(mktemp -d)
+
+    jetbrains_url=$(curl -fsSL "https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest" \
+        | python3 -c 'import json, re, sys; data=json.load(sys.stdin); print(next((a["browser_download_url"] for a in data.get("assets", []) if re.fullmatch(r"JetBrainsMono-.*\.zip", a.get("name", ""))), ""))') || jetbrains_url=""
+
+    if [ -n "$jetbrains_url" ] && curl -fsSL "$jetbrains_url" -o "$tmpdir/jetbrains-mono.zip"; then
+        python3 - "$tmpdir/jetbrains-mono.zip" "$jetbrains_dir" <<'PY'
+import os
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    for member in archive.infolist():
+        if member.filename.lower().endswith(".ttf") and not member.is_dir():
+            with archive.open(member) as source:
+                with open(os.path.join(sys.argv[2], os.path.basename(member.filename)), "wb") as target:
+                    target.write(source.read())
+PY
+    else
+        warn "Could not download JetBrains Mono"
+    fi
+
+    if curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip" \
+        -o "$tmpdir/jetbrains-mono-nerd.zip"; then
+        python3 - "$tmpdir/jetbrains-mono-nerd.zip" "$nerd_dir" <<'PY'
+import os
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    for member in archive.infolist():
+        if member.filename.lower().endswith(".ttf") and not member.is_dir():
+            with archive.open(member) as source:
+                with open(os.path.join(sys.argv[2], os.path.basename(member.filename)), "wb") as target:
+                    target.write(source.read())
+PY
+    else
+        warn "Could not download JetBrains Mono Nerd Font"
+    fi
+
+    rm -rf "$tmpdir"
+    fc-cache -fv
+    if ! fc-list | grep -qi JetBrains; then
+        warn "JetBrains fonts were not found by fontconfig"
+    fi
+}
+
+# ============================================================
+# 4. AUDIO / BLUETOOTH
 # ============================================================
 setup_audio_bluetooth() {
     apt_install pipewire wireplumber pipewire-pulse pipewire-audio pipewire-alsa
@@ -140,7 +197,7 @@ setup_audio_bluetooth() {
 }
 
 # ============================================================
-# 4. NODE.JS 24 LTS + PNPM
+# 5. NODE.JS 24 LTS + PNPM
 # ============================================================
 install_node() {
     if ! command -v node >/dev/null 2>&1 || ! node --version | grep -q '^v24'; then
@@ -151,7 +208,7 @@ install_node() {
 }
 
 # ============================================================
-# 5. ZED
+# 6. ZED
 # ============================================================
 install_zed() {
     curl -f https://zed.dev/install.sh -o /tmp/zed-install.sh
@@ -160,7 +217,142 @@ install_zed() {
 }
 
 # ============================================================
-# 6. DBEAVER CE
+# 7. ZED CONFIG
+# ============================================================
+setup_zed_config() {
+    local config_dir="$HOME/.config/zed"
+    local settings_file="$config_dir/settings.json"
+
+    mkdir -p "$config_dir"
+    python3 - "$settings_file" <<'PY'
+import json
+import os
+import sys
+
+path = sys.argv[1]
+try:
+    with open(path, encoding="utf-8") as settings_file:
+        settings = json.load(settings_file)
+    if not isinstance(settings, dict):
+        settings = {}
+except (OSError, ValueError):
+    settings = {}
+
+settings.update({
+    "theme": "One Dark",
+    "ui_font_family": "JetBrains Mono",
+    "buffer_font_family": "JetBrains Mono",
+    "buffer_font_size": 14,
+    "autosave": "on_focus_change",
+    "format_on_save": "on",
+    "tab_size": 4,
+    "hard_tabs": False,
+})
+terminal = settings.get("terminal")
+if not isinstance(terminal, dict):
+    terminal = {}
+terminal.update({"font_family": "JetBrains Mono", "font_size": 14})
+settings["terminal"] = terminal
+
+with open(path, "w", encoding="utf-8") as settings_file:
+    json.dump(settings, settings_file, indent=2)
+    settings_file.write("\n")
+PY
+}
+
+# ============================================================
+# 8. ALACRITTY CONFIG
+# ============================================================
+setup_alacritty_config() {
+    local config_dir="$HOME/.config/alacritty"
+    local config_file="$config_dir/alacritty.toml"
+    local font_family
+
+    mkdir -p "$config_dir"
+    if [ -f "$config_file" ]; then
+        cp "$config_file" "$config_file.bak"
+    fi
+
+    font_family=$(fc-list -f '%{family}\n' 2>/dev/null \
+        | grep -i 'JetBrainsMono Nerd Font' \
+        | head -1 \
+        | cut -d, -f1)
+    if [ -z "$font_family" ]; then
+        warn "JetBrainsMono Nerd Font not found; using the requested family name"
+        font_family="JetBrainsMono Nerd Font"
+    fi
+
+    cat > "$config_file" <<EOF
+[font]
+size = 13.0
+
+[font.normal]
+family = "$font_family"
+
+[colors.primary]
+background = "#282c34"
+foreground = "#abb2bf"
+
+[colors.cursor]
+cursor = "#528bff"
+text = "#282c34"
+
+[colors.selection]
+background = "#3e4451"
+text = "#abb2bf"
+
+[colors.normal]
+black = "#1e2127"
+red = "#e06c75"
+green = "#98c379"
+yellow = "#d19a66"
+blue = "#61afef"
+magenta = "#c678dd"
+cyan = "#56b6c2"
+white = "#abb2bf"
+
+[colors.bright]
+black = "#5c6370"
+red = "#e06c75"
+green = "#98c379"
+yellow = "#d19a66"
+blue = "#61afef"
+magenta = "#c678dd"
+cyan = "#56b6c2"
+white = "#ffffff"
+EOF
+}
+
+# ============================================================
+# 9. ZED EXTENSIONS
+# ============================================================
+install_zed_extensions() {
+    if ! command -v zed >/dev/null 2>&1; then
+        warn "zed CLI not found; skipping extension installation"
+        return 0
+    fi
+
+    local extension succeeded=0 failed=0
+    local extensions=(
+        one-dark toml dockerfile html css javascript typescript python rust go
+        markdown-preview json git-firefly outline
+    )
+    for extension in "${extensions[@]}"; do
+        if zed --install-extension "$extension"; then
+            ((succeeded += 1))
+        else
+            ((failed += 1))
+        fi
+    done
+
+    info "Zed extensions installed: $succeeded succeeded, $failed failed"
+    if [ "$failed" -gt 0 ]; then
+        warn "$failed Zed extension(s) failed to install"
+    fi
+}
+
+# ============================================================
+# 10. DBEAVER CE
 # ============================================================
 install_dbeaver() {
     $SUDO install -d /usr/share/keyrings
@@ -173,7 +365,7 @@ install_dbeaver() {
 }
 
 # ============================================================
-# 7. BRUNO (from GitHub releases .deb)
+# 11. BRUNO (from GitHub releases .deb)
 # ============================================================
 install_bruno() {
     local url
@@ -192,7 +384,7 @@ install_bruno() {
 }
 
 # ============================================================
-# 8. LEGCORD (.deb from GitHub)
+# 12. LEGCORD (.deb from GitHub)
 # ============================================================
 install_legcord() {
     local url
@@ -211,7 +403,7 @@ install_legcord() {
 }
 
 # ============================================================
-# 9. OPENCODE
+# 13. OPENCODE
 # ============================================================
 install_opencode() {
     curl -fsSL https://raw.githubusercontent.com/opencode-ai/opencode/refs/heads/main/install \
@@ -221,7 +413,7 @@ install_opencode() {
 }
 
 # ============================================================
-# 10. STARSHIP
+# 14. STARSHIP
 # ============================================================
 install_starship() {
     curl -fsSL https://starship.rs/install.sh -o /tmp/starship-install.sh
@@ -230,7 +422,7 @@ install_starship() {
 }
 
 # ============================================================
-# 11. FIREFOX HARDENING (arkenfox + Sync + Safe Browsing)
+# 15. FIREFOX HARDENING (arkenfox + Sync + Safe Browsing)
 # ============================================================
 setup_firefox() {
     local profile_dir
@@ -265,7 +457,7 @@ EOF
 }
 
 # ============================================================
-# 12. ARABIC FONTCONFIG
+# 16. ARABIC FONTCONFIG
 # ============================================================
 setup_arabic() {
     $SUDO tee /etc/fonts/conf.d/99-arabic.conf > /dev/null <<'EOF'
@@ -286,7 +478,7 @@ EOF
 }
 
 # ============================================================
-# 13. THEMING (Mint-Y GTK + Qt via Kvantum-Mint-Y)
+# 17. THEMING (Mint-Y GTK + Qt via Kvantum-Mint-Y)
 # ============================================================
 setup_theming() {
     apt_install qt6ct qt5ct kvantum qt6-style-kvantum qt5-style-kvantum
@@ -360,7 +552,7 @@ EOF
 }
 
 # ============================================================
-# 14. DEFAULT APPLICATIONS
+# 18. DEFAULT APPLICATIONS
 # ============================================================
 setup_default_apps() {
     # Terminal
@@ -381,7 +573,7 @@ setup_default_apps() {
 }
 
 # ============================================================
-# 15. KEYBOARD SHORTCUTS
+# 19. KEYBOARD SHORTCUTS
 # ============================================================
 setup_shortcuts() {
     # Close active window: Super+Q (keep Alt+F4 as fallback)
@@ -416,7 +608,7 @@ setup_shortcuts() {
 }
 
 # ============================================================
-# 16. FISH + STARSHIP INTEGRATION
+# 20. FISH + STARSHIP INTEGRATION
 # ============================================================
 setup_fish() {
     local fish_path
@@ -438,7 +630,7 @@ setup_fish() {
 }
 
 # ============================================================
-# 17. GIT CONFIG (interactive — the ONLY prompt)
+# 21. GIT CONFIG (interactive — the ONLY prompt)
 # ============================================================
 setup_git() {
     local current_name current_email
@@ -483,9 +675,13 @@ main() {
 
     run_step "Debloat"                debloat
     run_step "Update + Core packages" update_and_install_core
+    run_step "Fonts"                  install_fonts
     run_step "Audio / Bluetooth"      setup_audio_bluetooth
     run_step "Node.js LTS + pnpm"     install_node
     run_step "Zed"                    install_zed
+    run_step "Zed config"             setup_zed_config
+    run_step "Alacritty config"       setup_alacritty_config
+    run_step "Zed extensions"         install_zed_extensions
     run_step "DBeaver CE"             install_dbeaver
     run_step "Bruno"                  install_bruno
     run_step "Legcord"                install_legcord
